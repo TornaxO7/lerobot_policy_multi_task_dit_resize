@@ -110,6 +110,6 @@ def record_vision_sizes(policy: MultiTaskDiTResizePolicy) -> list[tuple[int, ...
 @pytest.fixture
 def clip() -> None:
     """Skip the test unless CLIP is in the local Hugging Face cache."""
-    for filename in ("config.json", "model.safetensors"):
+    for filename in ("config.json", "pytorch_model.bin"):  # the repo has no safetensors
         if not isinstance(try_to_load_from_cache(CLIP_MODEL, filename), str):
             pytest.skip(f"{CLIP_MODEL} is not in the Hugging Face cache")
