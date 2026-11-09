@@ -74,7 +74,7 @@ depend on the camera size.
 `MultiTaskDiTResizeConfig.validate_features` skips Multi-Task DiT's check that all cameras have one size when
 `image_resize_shape` is set, since after the resize they do.
 
-`_prepare_batch` is private to LeRobot, which is why the dependency is pinned to `lerobot>=0.6,<0.7`.
+`_prepare_batch` is private to LeRobot, which is why the dependency is pinned to `lerobot>=0.7`.
 
 ## Develop
 

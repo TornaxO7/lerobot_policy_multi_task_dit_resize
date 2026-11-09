@@ -8,10 +8,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-    # Subclasses Multi-Task DiT's config and policy and overrides its private `_prepare_batch`, so it
-    # follows its internals rather than a public API.
-    # The extra brings transformers (CLIP) and diffusers, which Multi-Task DiT needs.
-    "lerobot[multi-task-dit]>=0.6,<0.7",
+    "lerobot[multi-task-dit]>=0.7",
 ]
 
 [build-system]
