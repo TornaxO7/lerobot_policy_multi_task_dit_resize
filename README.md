@@ -1,17 +1,7 @@
 # lerobot_policy_multi_task_dit_resize
 
-[LeRobot](https://github.com/huggingface/lerobot)'s Multi-Task DiT policy for datasets whose cameras differ in size, such
-as a 1280×720 head camera and 640×480 wrist cameras.
-
-Multi-Task DiT stacks all cameras into one tensor before it resizes them. A dataset with cameras of different sizes is
-therefore refused when training starts, even with `image_resize_shape` set:
-
-```
-ValueError: Image 'observation.images.wrist_left' shape (3, 480, 640) != 'observation.images.head' shape (3, 720, 1280)
-```
-
-This plugin resizes every camera to `image_resize_shape` on its own, before the stack. It adds no setting and leaves
-everything else Multi-Task DiT does unchanged.
+This plugin gives an option to resize every image from a dataset to be the same size
+before a Multi-Task DiT policy gets it.
 
 ## Install
 
@@ -31,10 +21,6 @@ lerobot-train \
 ```
 
 - The size is `[height, width]`, the same for every camera. Cameras with another aspect ratio are stretched to it.
-- The crop (`image_crop_shape`, default `[224, 224]`, the input size of CLIP) is then taken from the resized image. With
-  `[240, 320]`, a crop of 224×224 covers most of each image. A crop larger than `image_resize_shape` is disabled, as in
-  Multi-Task DiT itself, and CLIP then receives the resized image, so without a crop `image_resize_shape` should be
-  `[224, 224]`.
 - Without `image_resize_shape`, cameras of different sizes are refused as before, with a hint to set it. Cameras of one
   size need no `image_resize_shape`, and the policy then behaves exactly like `multi_task_dit`.
 
@@ -62,19 +48,6 @@ register_third_party_plugins()
 ```
 
 Without either, loading fails on the unknown policy type rather than running at the wrong size.
-
-## How it works
-
-Multi-Task DiT stacks its cameras in `_prepare_batch`, which both `forward` (training) and `select_action` (inference)
-go through. `MultiTaskDiTResizePolicy` overrides it to resize each camera first, with the same bilinear, antialiased
-resize Multi-Task DiT uses for `image_resize_shape`, and then stacks them as before. Multi-Task DiT's own resize then
-finds every image at its target size already. Its vision encoder (CLIP's class token) and everything after it does not
-depend on the camera size.
-
-`MultiTaskDiTResizeConfig.validate_features` skips Multi-Task DiT's check that all cameras have one size when
-`image_resize_shape` is set, since after the resize they do.
-
-`_prepare_batch` is private to LeRobot, which is why the dependency is pinned to `lerobot>=0.7`.
 
 ## Develop
 
